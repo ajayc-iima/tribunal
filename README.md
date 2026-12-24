@@ -185,8 +185,9 @@ Still pending user action (because no paid calls were made in this build and no 
 - Copying real runs into `examples/` (currently only `examples/README.md` explains how)
 - Filling in [COMPARISON.md](COMPARISON.md) with real figures from `python compare.py`
 - Deploying on Render and recording the live URL above
-- Pushing commits to the remote repository
 - Reviewing and personalizing [docs/turn-log.md](docs/turn-log.md)
+
+The build commits are pushed to `origin/main`.
 
 ## More documents
 

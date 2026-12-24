@@ -21,7 +21,7 @@ Run `python -m pytest -q` (offline, uses the mock client). Run `TRIBUNAL_MOCK=1 
 - Implemented: `tribunal/config.py`, `tribunal/llm.py` (`OpenRouterClient` + `MockClient`), `tribunal/engine.py`, `tribunal/cli.py`, `app.py`, `web/index.html`, `compare.py`, `render.yaml`, empty `requirements.txt`, docs and tests.
 - Case material and profiles are the official asset pack's, in `case/charge_sheet.md` and `case/profiles.md`; the asset pack `.docx` and walkthrough files are gitignored attachments.
 - Tests: 105 passed offline. No live/paid OpenRouter calls were made during this build.
-- Pending user action: live runs, copying real runs to `examples/`, filling `COMPARISON.md` with real `compare.py` figures, Render deployment/live URL, git push, and personalizing `docs/turn-log.md`.
+- Pending user action: live runs, copying real runs to `examples/`, filling `COMPARISON.md` with real `compare.py` figures, Render deployment/live URL, and personalizing `docs/turn-log.md`. All local build commits were pushed to `origin/main` (as of 2026-12-24).
 - Key hygiene: a key value was found in the working-tree `.env.example` during Turn 5 and removed before commit (never in git history). If real, rotate it. `.env.example` must stay empty; `.env` is ignored.
 
 ## Conventions
