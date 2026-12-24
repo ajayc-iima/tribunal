@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tribunal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: MAX_RUNS_PER_DAY
+        value: "20"
