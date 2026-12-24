@@ -124,7 +124,7 @@ Current status: **108 passed**. The tests cover configuration and the model maps
 
 Before every push, check that the OpenRouter key prefix appears nowhere in the repo (the check should print nothing). `tests/test_security.py` also scans tracked and untracked non-ignored files for the prefix and verifies that `.env.example` keeps an empty key placeholder.
 
-> **Key hygiene note:** a key value was pasted into the working-tree copy of `.env.example` during the Turn 5 security review and again during live testing on 2026-12-24. Both times it was removed and the file restored to the empty placeholder before any commit; it never entered git history, the call log, saved runs, or the page. If that value was a real key or is considered exposed, rotate or revoke it with OpenRouter and keep the new key only in your terminal environment or the Render dashboard. Details are in [docs/security-review.md](docs/security-review.md).
+> **Key hygiene note:** a key value was pasted into the working-tree copy of `.env.example` during the Turn 5 security review and again during live testing on 2026-12-24. Both times it was removed and the file restored to the empty placeholder before any commit; it never entered git history, the call log, saved runs, or the page. If that value was a real key or is considered exposed, rotate or revoke it with OpenRouter and keep the new key only in your terminal environment or the Render dashboard. A Render API key shared for deployment was likewise used only in memory and never saved in the repo; rotate it if considered exposed. Details are in [docs/security-review.md](docs/security-review.md).
 
 ## Saved files
 
@@ -155,23 +155,18 @@ Four real runs are committed under `examples/`; see [examples/README.md](example
 
 Errors shown on the page come from the JSON `error` field and never contain the API key.
 
-## Deploying on Render
+## Deployment on Render
 
-`render.yaml` defines one free Python web service:
+The app is deployed on Render as one free Python web service:
 
+- **Live address:** <https://tribunal-fxir.onrender.com> (deployed 2026-12-24, free plan, Singapore)
 - `name: tribunal`, `runtime: python`, `plan: free`
 - `buildCommand: pip install -r requirements.txt`
 - `startCommand: python app.py` (the server honors `PORT` and binds `0.0.0.0`)
 - `OPENROUTER_API_KEY` with `sync: false` — enter its value by hand in the Render dashboard's Environment tab; it is never stored in this repo
 - `MAX_RUNS_PER_DAY` set to `20`
 
-Steps for the account holder:
-
-1. Sign in to Render with GitHub and choose **New > Blueprint**, then pick this repository (or **New > Web Service** with the same commands/settings).
-2. In the service's **Environment** tab, add `OPENROUTER_API_KEY` with the course key. Never paste the key anywhere in the repo.
-3. Wait for the deploy to finish, open the service URL, and run Version 1 and Version 2 once each.
-
-**Live address:** not yet deployed — pending the account holder's Render setup. Replace this line with the service URL once it exists. Render's free plan may sleep when idle, so the first visit can take about a minute.
+`render.yaml` remains the source of truth for recreating the service, and the deployed service was created from this repo's `main` branch through the Render API. Its deploy is live and both `/` and `/api/config` responded over HTTPS. To enable live model runs on the deployed URL, add `OPENROUTER_API_KEY` in the service's **Environment** tab and run Version 1 and Version 2 once. Without that key the page loads, but run requests fail. Render's free plan may sleep when idle, so the first visit can take about a minute.
 
 ## What is complete and what is pending
 
@@ -182,14 +177,15 @@ Complete and verified:
 - Four live runs made on 2026-12-24 with a real OpenRouter key (two per version), all speeches parsed and all rulings readable; their `protocol.json` and `budget.json` files are committed under `examples/`
 - [COMPARISON.md](COMPARISON.md) written from the real `python compare.py` figures for those runs
 - Render configuration and test coverage for it
+- Deployed on Render and live at <https://tribunal-fxir.onrender.com>; page and `/api/config` verified over HTTPS
 - This README, `AGENTS.md`, `SPEC.md`, `docs/security-review.md` and `docs/turn-log.md`
 
-Still pending user action (no Render account was used for this build):
+Still pending user action:
 
-- Deploying on Render and recording the live URL above
+- Adding `OPENROUTER_API_KEY` to the Render service's **Environment** tab so live runs work on the deployed URL, then running Version 1 and Version 2 once on it
 - Reviewing and personalizing [docs/turn-log.md](docs/turn-log.md)
 
-The build commits are pushed to `origin/main`.
+The build and deployment commits are pushed to `origin/main`.
 
 ## More documents
 
