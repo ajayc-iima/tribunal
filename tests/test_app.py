@@ -28,6 +28,7 @@ def running_server(
     mock: bool = True,
 ):
     monkeypatch.setenv("OPENROUTER_API_KEY", FAKE_KEY)
+    monkeypatch.delenv("MAX_RUNS_PER_DAY", raising=False)
     if mock:
         monkeypatch.setenv("TRIBUNAL_MOCK", "1")
     else:

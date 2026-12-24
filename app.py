@@ -4,13 +4,18 @@ Routes:
   GET  /            -> web/index.html
   GET  /api/config  -> case, participants, workflow, and both model maps
   POST /api/run     -> {"version": 1|2}; runs a session and returns protocol/budget
+
+POST /api/run is capped at MAX_RUNS_PER_DAY (default 20) per local calendar
+day, counted in memory. Reaching the cap returns HTTP 429.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import threading
 from dataclasses import asdict
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -23,6 +28,7 @@ from tribunal.llm import MockClient, OpenRouterClient
 ROOT = Path(__file__).resolve().parent
 WEB_INDEX = ROOT / "web" / "index.html"
 DEFAULT_RUNS_DIR = ROOT / "runs"
+DEFAULT_MAX_RUNS_PER_DAY = 20
 MAX_BODY_BYTES = 8192
 
 CSP_HEADER = (
@@ -49,6 +55,57 @@ def _safe_error(exc: BaseException) -> str:
     if secret:
         message = message.replace(secret, "[redacted]")
     return message[:1000]
+
+
+def _max_runs_from_env() -> int:
+    """Read MAX_RUNS_PER_DAY (default 20). Invalid or negative values use 20."""
+    raw = os.environ.get("MAX_RUNS_PER_DAY", str(DEFAULT_MAX_RUNS_PER_DAY)).strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_MAX_RUNS_PER_DAY
+    if value < 0:
+        return DEFAULT_MAX_RUNS_PER_DAY
+    return value
+
+
+class RunLimiter:
+    """In-memory cap on accepted runs per local calendar day.
+
+    A slot is reserved before a run starts, so every accepted attempt counts,
+    including one that later fails. The count resets when the local date
+    changes. One instance is shared by all request threads.
+    """
+
+    def __init__(
+        self,
+        max_runs: int | None = None,
+        clock: Callable[[], date] | None = None,
+    ) -> None:
+        self.max_runs = _max_runs_from_env() if max_runs is None else max(0, int(max_runs))
+        self._clock = clock or date.today
+        self._lock = threading.Lock()
+        self._day: date | None = None
+        self._count = 0
+
+    def try_reserve(self) -> bool:
+        """Reserve one run for today; return False when the cap is reached."""
+        with self._lock:
+            today = self._clock()
+            if self._day != today:
+                self._day = today
+                self._count = 0
+            if self._count >= self.max_runs:
+                return False
+            self._count += 1
+            return True
+
+    def used_today(self) -> int:
+        """Return how many runs have been reserved for the current local day."""
+        with self._lock:
+            if self._day != self._clock():
+                return 0
+            return self._count
 
 
 def _port_from_env() -> int:
@@ -188,6 +245,15 @@ class TribunalHandler(BaseHTTPRequestHandler):
             self._send_error_json(400, "Version must be 1 or 2.")
             return
 
+        limiter = self.server.limiter  # type: ignore[attr-defined]
+        if not limiter.try_reserve():
+            self._send_error_json(
+                429,
+                f"Daily run limit reached ({limiter.max_runs} per day). "
+                "The Tribunal has closed for today; try again tomorrow.",
+            )
+            return
+
         try:
             client = self.server.client_factory()  # type: ignore[attr-defined]
             result = run_session(version, client, self.server.runs_dir)  # type: ignore[attr-defined]
@@ -206,7 +272,7 @@ class TribunalHandler(BaseHTTPRequestHandler):
 
 
 class TribunalServer(ThreadingHTTPServer):
-    """HTTP server carrying the runs directory and client factory."""
+    """HTTP server carrying the runs directory, client factory and run cap."""
 
     daemon_threads = True
     allow_reuse_address = True
@@ -216,9 +282,11 @@ class TribunalServer(ThreadingHTTPServer):
         server_address: tuple[str, int],
         runs_dir: Path | str | None = None,
         client_factory: Callable[[], Any] | None = None,
+        limiter: RunLimiter | None = None,
     ) -> None:
         self.runs_dir = Path(runs_dir) if runs_dir is not None else DEFAULT_RUNS_DIR
         self.client_factory = client_factory or default_client_factory
+        self.limiter = limiter if limiter is not None else RunLimiter()
         super().__init__(server_address, TribunalHandler)
 
 
@@ -227,9 +295,15 @@ def make_server(
     port: int | None = None,
     runs_dir: Path | str | None = None,
     client_factory: Callable[[], Any] | None = None,
+    limiter: RunLimiter | None = None,
 ) -> TribunalServer:
     resolved_port = _port_from_env() if port is None else port
-    return TribunalServer((host, resolved_port), runs_dir=runs_dir, client_factory=client_factory)
+    return TribunalServer(
+        (host, resolved_port),
+        runs_dir=runs_dir,
+        client_factory=client_factory,
+        limiter=limiter,
+    )
 
 
 def main() -> None:

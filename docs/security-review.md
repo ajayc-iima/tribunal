@@ -1,0 +1,35 @@
+# Security review (Turn 5)
+
+Scope: where a model is called, where the OpenRouter key could reach a log, file, response or page, and whether verdicts are counted or summarised anywhere. Reviewed files: `tribunal/`, `app.py`, `web/index.html`, `.env.example`, `.gitignore`, `tests/`.
+
+## Model calls
+- The only model HTTP call in the project is `OpenRouterClient.chat` in `tribunal/llm.py` (`urllib.request.urlopen` to `https://openrouter.ai/api/v1/chat/completions`).
+- `app.py` chooses a client through the factory (`MockClient` when `TRIBUNAL_MOCK=1`, otherwise `OpenRouterClient`) and passes it to `tribunal.engine.run_session`; it never calls a model itself.
+- `tests/` only calls the local test server through `urllib` and uses `MockClient`; no test calls a model.
+- Model ids live only in `tribunal/config.py` (tests reference config values).
+
+## Key handling
+- `OPENROUTER_API_KEY` is read from the process environment only: in `tribunal/llm.py` to authorize a call, and in `app.py` `_safe_error` only to redact it from error text. The key is not read from a file and there is no `.env` loader.
+- The key is never written to the call log, `protocol.json`, `budget.json`, request bodies, page config, responses, or console output. Call-log records hold only role, model, token counts, cost, latency and outcome (the exception class name for failures).
+- Errors are redacted twice before leaving the server: `tribunal/llm.py` `_redact` on upstream error detail, and `app.py` `_safe_error` before any error is returned as JSON.
+- `.env.example` holds an empty key placeholder and `MAX_RUNS_PER_DAY=20`; `.env` is ignored by git.
+- **Finding during this review:** a live-looking key value was present in the working-tree copy of the tracked `.env.example` file during Turn 5. It was not in any commit (`HEAD` and `origin/main` both had an empty placeholder). The file was restored to the empty placeholder, a scan of all tracked and untracked non-ignored files found no key-prefix occurrence, and `tests/test_security.py` now fails if `.env.example` has a value or any repo file contains the OpenRouter key prefix. If that value was a real key, it should be rotated or revoked.
+- Deployment config (Turn 7) keeps the key out of the repo: `render.yaml` uses `sync: false` for `OPENROUTER_API_KEY`; the key is set only in the Render dashboard.
+
+## Verdict handling
+- `tribunal/engine.py` stores 4 speeches and 3 rulings separately; there is no place that adds, counts, averages or merges verdicts.
+- `web/index.html` renders each ruling in its own panel; no verdict totals, majority or combined answer appear on the page or in `/api/config`.
+- `MockClient` alternates mock verdict strings only to generate sample model replies; it is not application logic and no tally of them is computed.
+- Tests assert that protocol/budget JSON and the page contain none of the prohibited combining terms. `tribunal/` itself has no such terms.
+- `compare.py` (Turn 6) lists runs and shows each judge's verdict per run; it computes only per-version run counts and averages of tokens, cost and seconds, never a combined verdict.
+
+## Other request-surface checks
+- `POST /api/run` accepts only a JSON object with an integer `version` of 1 or 2 (booleans, strings and other values get HTTP 400); malformed/oversized bodies are rejected (400/413); unknown paths get 404.
+- `/api/run` runs are capped per local calendar day by `RunLimiter` in `app.py` (`MAX_RUNS_PER_DAY`, default 20, in-memory, lock-protected); over the cap returns HTTP 429 with a clear message that the page shows. Invalid requests do not consume the cap; accepted attempts do, including ones that fail later.
+- `web/index.html` inserts all model-supplied text with `textContent` / DOM nodes only (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` are absent), and responses carry a Content-Security-Policy, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+
+## Changes made from this review
+- Added the daily run cap and its tests.
+- Restored `.env.example` to an empty key placeholder.
+- Added `tests/test_security.py` guarding `.env.example` and scanning repo files for the key prefix.
+- No other findings required code changes.
