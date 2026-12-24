@@ -175,6 +175,24 @@ class TribunalHandler(BaseHTTPRequestHandler):
     def _send_error_json(self, status: int, message: str) -> None:
         self._send_json(status, {"error": message})
 
+    def _discard_body(self, limit: int = 65536) -> None:
+        """Drain a request body so closing the connection does not reset the client."""
+        raw_length = self.headers.get("Content-Length")
+        if raw_length is None:
+            return
+        try:
+            length = int(raw_length)
+        except ValueError:
+            return
+        remaining = min(length, limit)
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 8192))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+        if length > limit:
+            self.close_connection = True
+
     # -- routes -----------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
         path = urlsplit(self.path).path
@@ -193,6 +211,7 @@ class TribunalHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802 (stdlib naming)
         path = urlsplit(self.path).path
         if path != "/api/run":
+            self._discard_body()
             self._send_error_json(404, "Not found.")
             return
         self._handle_run()
@@ -224,6 +243,7 @@ class TribunalHandler(BaseHTTPRequestHandler):
         if length <= 0:
             return None, (400, "Request body is required.")
         if length > MAX_BODY_BYTES:
+            self._discard_body()
             return None, (413, "Request body is too large.")
         raw = self.rfile.read(length)
         try:

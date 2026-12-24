@@ -166,7 +166,7 @@ The app is deployed on Render as one free Python web service:
 - `OPENROUTER_API_KEY` with `sync: false` — enter its value by hand in the Render dashboard's Environment tab; it is never stored in this repo
 - `MAX_RUNS_PER_DAY` set to `20`
 
-`render.yaml` remains the source of truth for recreating the service, and the deployed service was created from this repo's `main` branch through the Render API. Its deploy is live and both `/` and `/api/config` responded over HTTPS. To enable live model runs on the deployed URL, add `OPENROUTER_API_KEY` in the service's **Environment** tab and run Version 1 and Version 2 once. Without that key the page loads, but run requests fail. Render's free plan may sleep when idle, so the first visit can take about a minute.
+`render.yaml` remains the source of truth for recreating the service, and the deployed service was created from this repo's `main` branch through the Render API. Its deploy is live, both `/` and `/api/config` respond over HTTPS, and `OPENROUTER_API_KEY` is set in the Render service's **Environment** tab (verified present without displaying the value), along with `MAX_RUNS_PER_DAY=20`. Render's free plan may sleep when idle, so the first visit can take about a minute. The agent did not make paid live runs on the deployed URL; press **Run Tribunal** on the page to run a version.
 
 ## What is complete and what is pending
 
@@ -177,12 +177,13 @@ Complete and verified:
 - Four live runs made on 2026-12-24 with a real OpenRouter key (two per version), all speeches parsed and all rulings readable; their `protocol.json` and `budget.json` files are committed under `examples/`
 - [COMPARISON.md](COMPARISON.md) written from the real `python compare.py` figures for those runs
 - Render configuration and test coverage for it
-- Deployed on Render and live at <https://tribunal-fxir.onrender.com>; page and `/api/config` verified over HTTPS
+- Deployed on Render and live at <https://tribunal-fxir.onrender.com>; page and `/api/config` verified over HTTPS; `OPENROUTER_API_KEY` is present in the Render environment (value not displayed)
+- HTTP error paths drain small request bodies before 404/413 responses (see `app.py` `_discard_body`), avoiding connection resets on Windows clients
 - This README, `AGENTS.md`, `SPEC.md`, `docs/security-review.md` and `docs/turn-log.md`
 
 Still pending user action:
 
-- Adding `OPENROUTER_API_KEY` to the Render service's **Environment** tab so live runs work on the deployed URL, then running Version 1 and Version 2 once on it
+- Running Version 1 and Version 2 once on the live URL to confirm end-to-end live runs with the Render key (the agent did not make paid calls on the deployed service)
 - Reviewing and personalizing [docs/turn-log.md](docs/turn-log.md)
 
 The build and deployment commits are pushed to `origin/main`.
