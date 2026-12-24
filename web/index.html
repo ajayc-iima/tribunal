@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="The Tribunal: a multi-agent hearing on whether Jon Snow was justified in killing Daenerys Targaryen.">
+  <title>The Tribunal — Case TRB-JS-001</title>
+  <style>
+    :root {
+      --ink: #1b2420;
+      --ink-soft: #525b54;
+      --paper: #efe7d7;
+      --card: #fffaf0;
+      --forest: #163a33;
+      --forest-deep: #0b2521;
+      --gold: #c69b4c;
+      --gold-soft: #ead8b0;
+      --line: rgba(27, 36, 32, 0.14);
+      --for: #1b604f;
+      --for-bg: #e2f1ea;
+      --against: #822f39;
+      --against-bg: #f8e4e5;
+      --unreadable: #7b5b1c;
+      --unreadable-bg: #f6ecd2;
+      --shadow: 0 22px 48px -32px rgba(11, 37, 33, 0.5);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      background:
+        radial-gradient(circle at 10% 2%, rgba(198, 155, 76, 0.18), transparent 30rem),
+        radial-gradient(circle at 94% 24%, rgba(22, 58, 51, 0.10), transparent 28rem),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -4rem;
+      left: 1rem;
+      z-index: 20;
+      padding: 0.7rem 1rem;
+      border-radius: 0 0 10px 10px;
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .masthead {
+      position: relative;
+      overflow: hidden;
+      color: #f8f1e2;
+      background: linear-gradient(135deg, #102d28 0%, #163a33 55%, #1e483f 100%);
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .masthead::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 16px);
+    }
+
+    .masthead::after {
+      content: "";
+      position: absolute;
+      top: -210px;
+      right: -150px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      border: 1px solid rgba(234, 216, 176, 0.22);
+      box-shadow: 0 0 0 34px rgba(234, 216, 176, 0.05), 0 0 0 68px rgba(234, 216, 176, 0.035);
+      pointer-events: none;
+    }
+
+    .masthead__inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(2.2rem, 5vw, 4rem) 1.25rem clamp(2rem, 4vw, 3.2rem);
+    }
+
+    .masthead__eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.38rem 0.7rem;
+      border: 1px solid rgba(234, 216, 176, 0.55);
+      border-radius: 999px;
+      color: var(--gold-soft);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .badge--mock {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.36rem 0.68rem;
+      border: 1px solid rgba(198, 155, 76, 0.5);
+      border-radius: 999px;
+      background: rgba(198, 155, 76, 0.2);
+      color: #ffe3a8;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .masthead__title {
+      margin: 0 0 1rem;
+      color: #fff8ea;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 9vw, 6.2rem);
+      font-weight: 600;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .masthead__subtitle {
+      max-width: 44rem;
+      margin: 0 0 0.9rem;
+      color: #f1dfbd;
+      font-family: var(--serif);
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      line-height: 1.4;
+    }
+
+    .masthead__note {
+      max-width: 38rem;
+      margin: 0;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--gold);
+      color: rgba(248, 241, 226, 0.8);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .page {
+      display: grid;
+      gap: 1.5rem;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 3.5rem;
+    }
+
+    .panel {
+      position: relative;
+      padding: clamp(1.25rem, 3vw, 2.3rem);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .section-kicker {
+      margin: 0 0 0.45rem;
+      color: #8a6526;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .case-text {
+      max-height: 30rem;
+      margin: 0;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fbf6ea, #f7f0e1);
+      color: #26322c;
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .case-text:focus-visible {
+      outline: 3px solid rgba(22, 58, 51, 0.55);
+      outline-offset: 2px;
+    }
+
+    .version-choice {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .version-card {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+
+    .version-card input {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.05rem;
+      z-index: 2;
+      width: 1.15rem;
+      height: 1.15rem;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    .version-card__body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      min-height: 100%;
+      padding: 1rem 1.1rem 1rem 3rem;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #fbf6eb;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .version-card:hover .version-card__body {
+      border-color: rgba(22, 58, 51, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .version-card input:checked + .version-card__body {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, #fffaf0, #f4ead4);
+      box-shadow: 0 0 0 3px rgba(198, 155, 76, 0.16);
+    }
+
+    .version-card input:focus-visible + .version-card__body {
+      outline: 3px solid rgba(22, 58, 51, 0.55);
+      outline-offset: 2px;
+    }
+
+    .version-card input:disabled + .version-card__body {
+      opacity: 0.65;
+    }
+
+    .version-card__tag {
+      color: #8a6526;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .version-card__title {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .version-card__desc {
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .model-map {
+      margin-bottom: 1.4rem;
+      padding: 1rem 1rem 0.35rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcf7ee;
+    }
+
+    .model-map__heading {
+      margin: 0 0 0.65rem;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .model-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .model-table th {
+      padding: 0.35rem 0.65rem 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .model-table td {
+      padding: 0.62rem 0.65rem 0.62rem 0;
+      border-bottom: 1px solid rgba(27, 36, 32, 0.08);
+      vertical-align: middle;
+    }
+
+    .model-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .role-name {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .model-code {
+      display: inline-block;
+      padding: 0.18rem 0.42rem;
+      border: 1px solid rgba(27, 36, 32, 0.1);
+      border-radius: 6px;
+      background: #efe6d5;
+      color: #26322c;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      overflow-wrap: anywhere;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .role-tag--for {
+      color: var(--for);
+      background: var(--for-bg);
+    }
+
+    .role-tag--against {
+      color: var(--against);
+      background: var(--against-bg);
+    }
+
+    .role-tag--judge {
+      color: #5b4a2a;
+      background: #efe4cd;
+    }
+
+    .run-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.25rem;
+    }
+
+    .run-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.95rem 1.55rem;
+      border: 0;
+      border-radius: 999px;
+      appearance: none;
+      background: linear-gradient(135deg, #1c473e, #0e2924);
+      color: #fff8e9;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      box-shadow: 0 14px 28px -16px rgba(11, 37, 33, 0.85);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .run-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 32px -16px rgba(11, 37, 33, 0.9);
+    }
+
+    .run-button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .run-button:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .run-button:disabled {
+      cursor: progress;
+      opacity: 0.72;
+    }
+
+    .run-button__arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15rem;
+      height: 1.15rem;
+      color: var(--gold-soft);
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .run-button.is-loading .run-button__arrow {
+      border: 2px solid rgba(255, 248, 233, 0.35);
+      border-top-color: #fff8e9;
+      border-radius: 50%;
+      font-size: 0;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .run-note {
+      flex: 1 1 18rem;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .run-note code {
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      background: #efe6d5;
+      font-family: var(--mono);
+      font-size: 0.82em;
+    }
+
+    .status-line {
+      min-height: 1.3em;
+      margin: 0.8rem 0 0;
+      color: #526b5f;
+      font-size: 0.92rem;
+      font-style: italic;
+    }
+
+    .error-box {
+      padding: 1rem 1.2rem;
+      border: 1px solid rgba(130, 47, 57, 0.35);
+      border-left: 5px solid var(--against);
+      border-radius: 14px;
+      background: #fbeaea;
+      color: #5e1f27;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow);
+    }
+
+    .error-box:focus {
+      outline: 3px solid rgba(130, 47, 57, 0.45);
+      outline-offset: 2px;
+    }
+
+    .results {
+      display: grid;
+      gap: 1.4rem;
+    }
+
+    .results-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.6rem 1.5rem;
+    }
+
+    .results-head h2 {
+      margin: 0;
+    }
+
+    .run-id {
+      margin: 0;
+      padding: 0.4rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #e9deca;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-wrap: anywhere;
+    }
+
+    .run-totals {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 0;
+    }
+
+    .total-card {
+      padding: 1.05rem 1.25rem;
+      border: 1px solid rgba(234, 216, 176, 0.18);
+      border-radius: 16px;
+      background: linear-gradient(155deg, #173d35, #0c2722);
+      color: #fff8e9;
+      box-shadow: var(--shadow);
+    }
+
+    .total-card dt {
+      margin-bottom: 0.35rem;
+      color: var(--gold-soft);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .total-card dd {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .record-section {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .record-section__head {
+      max-width: 44rem;
+    }
+
+    .record-section__head h3 {
+      margin: 0 0 0.4rem;
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .record-section__head p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    #speeches {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .round-block {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .round-heading {
+      margin: 0;
+      color: #33443b;
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .speeches-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.05rem;
+    }
+
+    .speech-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.2rem 1.25rem;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--for);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      animation: rise 0.35s ease both;
+    }
+
+    .speech-card--against {
+      border-top-color: var(--against);
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .speech-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .speech-card__eyebrow {
+      margin: 0 0 0.2rem;
+      color: var(--ink-soft);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .speech-card__name {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .side-badge {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      padding: 0.32rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .side-badge--for {
+      border: 1px solid rgba(27, 96, 79, 0.22);
+      background: var(--for-bg);
+      color: var(--for);
+    }
+
+    .side-badge--against {
+      border: 1px solid rgba(130, 47, 57, 0.22);
+      background: var(--against-bg);
+      color: var(--against);
+    }
+
+    .speech-card__meta,
+    .ruling-panel__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.78rem;
+    }
+
+    .speech-card__text {
+      color: #26322c;
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .rulings {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .ruling-panel {
+      display: grid;
+      gap: 0.85rem;
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--unreadable);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      animation: rise 0.35s ease both;
+    }
+
+    .ruling-panel--justified {
+      border-left-color: var(--for);
+    }
+
+    .ruling-panel--not-justified {
+      border-left-color: var(--against);
+    }
+
+    .ruling-panel--unreadable {
+      border-left-color: var(--unreadable);
+      background: #fdf8ec;
+    }
+
+    .ruling-panel__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .ruling-panel__eyebrow {
+      margin: 0 0 0.2rem;
+      color: var(--ink-soft);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .ruling-panel__judge {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .verdict-badge--justified {
+      border: 1px solid rgba(27, 96, 79, 0.25);
+      background: var(--for-bg);
+      color: var(--for);
+    }
+
+    .verdict-badge--not-justified {
+      border: 1px solid rgba(130, 47, 57, 0.25);
+      background: var(--against-bg);
+      color: var(--against);
+    }
+
+    .verdict-badge--unreadable {
+      border: 1px solid rgba(123, 91, 28, 0.28);
+      background: var(--unreadable-bg);
+      color: var(--unreadable);
+    }
+
+    .ruling-block {
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(27, 36, 32, 0.1);
+    }
+
+    .ruling-block__label {
+      margin: 0 0 0.25rem;
+      color: #8a6526;
+      font-family: var(--sans);
+      font-size: 0.69rem;
+      font-weight: 750;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .ruling-block__text {
+      margin: 0;
+      color: #26322c;
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .ruling-unreadable-note {
+      margin: 0;
+      color: #5d4a23;
+      font-size: 0.9rem;
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    .raw-reply {
+      margin: 0;
+      padding: 0.85rem 0.9rem;
+      border: 1px dashed rgba(123, 91, 28, 0.35);
+      border-radius: 10px;
+      background: #f3ead7;
+      color: #3d3627;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .final-note {
+      margin: 0.35rem 0 0;
+      color: #3d4a42;
+      font-family: var(--serif);
+      font-size: 1.12rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .footer {
+      padding: 1rem 1.25rem 2.5rem;
+      color: rgba(27, 36, 32, 0.58);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .version-choice,
+      .speeches-grid,
+      .run-totals {
+        grid-template-columns: 1fr;
+      }
+
+      .speech-card__head {
+        flex-wrap: wrap;
+      }
+
+      .ruling-panel__head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        padding: 1.2rem 0.8rem 2.5rem;
+      }
+
+      .panel {
+        border-radius: 16px;
+      }
+
+      .masthead__inner {
+        padding-left: 0.95rem;
+        padding-right: 0.95rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="masthead__eyebrow">
+        <span class="seal">Case TRB-JS-001</span>
+        <span id="mockBadge" class="badge--mock" hidden>Mock mode — no paid calls</span>
+      </div>
+      <h1 class="masthead__title">The Tribunal</h1>
+      <p class="masthead__subtitle">In the matter of Jon Snow and the killing of Daenerys Targaryen</p>
+      <p class="masthead__note">Four advocates argue. Three judges rule independently. The final judgment stays with you.</p>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="panel case-panel" aria-labelledby="case-heading">
+      <p class="section-kicker">The charge sheet</p>
+      <h2 id="case-heading">The case before the Tribunal</h2>
+      <pre id="caseText" class="case-text" tabindex="0" aria-label="Charge sheet for case TRB-JS-001">Loading the case record…</pre>
+    </section>
+
+    <section class="panel control-panel" aria-labelledby="convene-heading">
+      <p class="section-kicker">Convene the hearing</p>
+      <h2 id="convene-heading">Choose how the seven roles are played</h2>
+
+      <fieldset class="version-choice" id="versionChoice">
+        <legend class="sr-only">Version</legend>
+        <label class="version-card">
+          <input type="radio" name="version" value="1" checked>
+          <span class="version-card__body">
+            <span class="version-card__tag">Version 1</span>
+            <span class="version-card__title">One model, seven roles</span>
+            <span class="version-card__desc">One model plays all 7 roles.</span>
+          </span>
+        </label>
+        <label class="version-card">
+          <input type="radio" name="version" value="2">
+          <span class="version-card__body">
+            <span class="version-card__tag">Version 2</span>
+            <span class="version-card__title">Seven models, seven roles</span>
+            <span class="version-card__desc">7 different models, one for each role.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="model-map">
+        <h3 class="model-map__heading">Models for this version</h3>
+        <div class="table-scroll">
+          <table class="model-table" aria-label="Model assigned to each role">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Argues or decides</th>
+                <th scope="col">Model</th>
+              </tr>
+            </thead>
+            <tbody id="modelRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="run-row">
+        <button id="runButton" class="run-button" type="button" disabled>
+          <span class="run-button__label">Run Tribunal</span>
+          <span class="run-button__arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="run-note">A run takes a minute or two. Each completed run saves its protocol and budget under <code>runs/</code>.</p>
+      </div>
+      <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="errorBox" class="error-box" role="alert" tabindex="-1" hidden></div>
+
+    <section id="results" class="results" aria-labelledby="results-heading" hidden>
+      <div class="results-head">
+        <div>
+          <p class="section-kicker">Record of the hearing</p>
+          <h2 id="results-heading">Before the Tribunal</h2>
+        </div>
+        <p id="runIdLine" class="run-id"></p>
+      </div>
+
+      <dl class="run-totals" aria-label="Run totals">
+        <div class="total-card">
+          <dt>Total tokens</dt>
+          <dd id="totalTokens">—</dd>
+        </div>
+        <div class="total-card">
+          <dt>Total cost</dt>
+          <dd id="totalCost">—</dd>
+        </div>
+        <div class="total-card">
+          <dt>Time taken</dt>
+          <dd id="totalSeconds">—</dd>
+        </div>
+      </dl>
+
+      <section class="record-section" aria-labelledby="arguments-heading">
+        <div class="record-section__head">
+          <p class="section-kicker">Advocates</p>
+          <h3 id="arguments-heading">The arguments</h3>
+          <p>Each advocate received the same charge sheet and its own profile. Each side is labelled in the record.</p>
+        </div>
+        <div id="speeches"></div>
+      </section>
+
+      <section class="record-section" aria-labelledby="rulings-heading">
+        <div class="record-section__head">
+          <p class="section-kicker">Judges</p>
+          <h3 id="rulings-heading">The rulings</h3>
+          <p>Each judge ruled independently, without seeing the others' reasons. Read each ruling on its own terms.</p>
+        </div>
+        <div id="rulings" class="rulings"></div>
+        <p class="final-note">The final judgment remains yours.</p>
+      </section>
+    </section>
+
+    <noscript>
+      <div class="error-box">The Tribunal needs JavaScript to load the case and run a hearing.</div>
+    </noscript>
+  </main>
+
+  <footer class="footer">
+    <p>The Tribunal · Case TRB-JS-001 · Final judgment stays with the reader.</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var state = { config: null, version: 1, running: false };
+      var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) {
+          node.className = className;
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      function clear(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function scrollToNode(node, block) {
+        node.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: block || 'start' });
+      }
+
+      function clearError() {
+        var box = byId('errorBox');
+        box.hidden = true;
+        box.textContent = '';
+      }
+
+      function showError(message) {
+        var box = byId('errorBox');
+        box.textContent = message || 'Something went wrong.';
+        box.hidden = false;
+        scrollToNode(box, 'center');
+        try {
+          box.focus({ preventScroll: true });
+        } catch (error) {
+          box.focus();
+        }
+      }
+
+      function versionNumber() {
+        return state.version === 2 ? 2 : 1;
+      }
+
+      function appendModelRow(tbody, title, tagText, tagClass, model) {
+        var row = document.createElement('tr');
+        row.appendChild(el('td', 'role-name', title));
+
+        var roleCell = document.createElement('td');
+        roleCell.appendChild(el('span', 'role-tag ' + tagClass, tagText));
+        row.appendChild(roleCell);
+
+        var modelCell = document.createElement('td');
+        modelCell.appendChild(el('code', 'model-code', model || '—'));
+        row.appendChild(modelCell);
+
+        tbody.appendChild(row);
+      }
+
+      function renderModelTable() {
+        var tbody = byId('modelRows');
+        clear(tbody);
+        if (!state.config) {
+          return;
+        }
+        var version = versionNumber();
+        var mapping = state.config.models[String(version)] || {};
+        var advocates = state.config.participants.advocates || [];
+        var judges = state.config.participants.judges || [];
+
+        advocates.forEach(function (person) {
+          var sideKey = person.side === 'for' ? 'for' : 'against';
+          var sideText = sideKey === 'for' ? 'Argues justified' : 'Argues not justified';
+          appendModelRow(tbody, person.title, sideText, 'role-tag--' + sideKey, mapping[person.id]);
+        });
+
+        judges.forEach(function (person) {
+          appendModelRow(tbody, person.title, 'Rules independently', 'role-tag--judge', mapping[person.id]);
+        });
+      }
+
+      function setRunning(running) {
+        state.running = running;
+        var button = byId('runButton');
+        button.disabled = running;
+        button.classList.toggle('is-loading', running);
+        button.setAttribute('aria-busy', running ? 'true' : 'false');
+        button.querySelector('.run-button__label').textContent = running ? 'Hearing in progress' : 'Run Tribunal';
+        button.querySelector('.run-button__arrow').textContent = running ? '' : '→';
+        byId('statusLine').textContent = running ? 'The Tribunal is in session. This can take a minute or two.' : '';
+
+        var radios = document.querySelectorAll('input[name="version"]');
+        Array.prototype.forEach.call(radios, function (radio) {
+          radio.disabled = running;
+        });
+
+        if (running) {
+          byId('results').hidden = true;
+        }
+      }
+
+      function formatInteger(value) {
+        var number = Number(value);
+        if (!isFinite(number)) {
+          return '—';
+        }
+        return Math.round(number).toLocaleString('en-US');
+      }
+
+      function formatCost(value) {
+        var number = Number(value);
+        if (!isFinite(number)) {
+          return '—';
+        }
+        return '$' + number.toFixed(6);
+      }
+
+      function formatSeconds(value) {
+        var number = Number(value);
+        if (!isFinite(number)) {
+          return '—';
+        }
+        if (number < 1) {
+          return number.toFixed(3) + ' s';
+        }
+        return number.toFixed(1) + ' s';
+      }
+
+      function buildSpeechCard(speech) {
+        var sideKey = speech.side === 'for' ? 'for' : 'against';
+        var card = el('article', 'speech-card speech-card--' + sideKey);
+
+        var head = el('header', 'speech-card__head');
+        var who = document.createElement('div');
+        who.appendChild(el('p', 'speech-card__eyebrow', speech.round_title || 'Argument'));
+        who.appendChild(el('h4', 'speech-card__name', speech.title || speech.speaker || 'Advocate'));
+        head.appendChild(who);
+        head.appendChild(
+          el(
+            'span',
+            'side-badge side-badge--' + sideKey,
+            sideKey === 'for' ? 'Argues justified' : 'Argues not justified'
+          )
+        );
+        card.appendChild(head);
+
+        var meta = el('p', 'speech-card__meta');
+        meta.appendChild(document.createTextNode('Model '));
+        meta.appendChild(el('code', 'model-code', speech.model || '—'));
+        card.appendChild(meta);
+
+        card.appendChild(el('div', 'speech-card__text', speech.text || ''));
+        return card;
+      }
+
+      function renderSpeeches(speeches) {
+        var container = byId('speeches');
+        clear(container);
+        var currentRound = null;
+        var grid = null;
+
+        speeches.forEach(function (speech) {
+          if (!grid || speech.round !== currentRound) {
+            currentRound = speech.round;
+            var block = el('section', 'round-block');
+            block.appendChild(el('h4', 'round-heading', speech.round_title || 'Argument'));
+            grid = el('div', 'speeches-grid');
+            block.appendChild(grid);
+            container.appendChild(block);
+          }
+          grid.appendChild(buildSpeechCard(speech));
+        });
+      }
+
+      function appendRulingBlock(panel, label, value) {
+        if (typeof value !== 'string' || value.trim() === '') {
+          return;
+        }
+        var block = el('div', 'ruling-block');
+        block.appendChild(el('h5', 'ruling-block__label', label));
+        block.appendChild(el('p', 'ruling-block__text', value));
+        panel.appendChild(block);
+      }
+
+      function buildRulingPanel(ruling) {
+        var readable =
+          ruling &&
+          ruling.readable === true &&
+          (ruling.verdict === 'justified' || ruling.verdict === 'not_justified');
+
+        var variant = 'unreadable';
+        var badgeText = 'Unreadable ruling';
+        if (readable) {
+          variant = ruling.verdict === 'justified' ? 'justified' : 'not-justified';
+          badgeText = ruling.verdict === 'justified' ? 'Justified' : 'Not justified';
+        }
+
+        var panel = el('article', 'ruling-panel ruling-panel--' + variant);
+        var head = el('header', 'ruling-panel__head');
+        var who = document.createElement('div');
+        who.appendChild(el('p', 'ruling-panel__eyebrow', 'Ruling'));
+        who.appendChild(el('h4', 'ruling-panel__judge', ruling.title || ruling.judge || 'Judge'));
+        head.appendChild(who);
+        head.appendChild(el('span', 'verdict-badge verdict-badge--' + variant, badgeText));
+        panel.appendChild(head);
+
+        var meta = el('p', 'ruling-panel__meta');
+        meta.appendChild(document.createTextNode('Model '));
+        meta.appendChild(el('code', 'model-code', ruling.model || '—'));
+        panel.appendChild(meta);
+
+        if (!readable) {
+          panel.appendChild(
+            el(
+              'p',
+              'ruling-unreadable-note',
+              'This reply could not be read as a valid ruling. It is shown as received and was not interpreted.'
+            )
+          );
+          panel.appendChild(el('pre', 'raw-reply', typeof ruling.raw_text === 'string' ? ruling.raw_text : ''));
+          return panel;
+        }
+
+        appendRulingBlock(panel, 'Main principle', ruling.main_principle);
+        appendRulingBlock(panel, 'Reasons', ruling.reasons);
+        appendRulingBlock(panel, 'Strongest objection', ruling.strongest_objection);
+        appendRulingBlock(panel, 'Doubt', ruling.doubt);
+        return panel;
+      }
+
+      function renderRulings(rulings) {
+        var container = byId('rulings');
+        clear(container);
+        rulings.forEach(function (ruling) {
+          container.appendChild(buildRulingPanel(ruling));
+        });
+      }
+
+      function renderResults(payload) {
+        var protocol = payload.protocol || {};
+        var budget = payload.budget || {};
+        var runId = payload.run_id || protocol.run_id || '';
+
+        byId('runIdLine').textContent = 'Run ' + runId + ' · Version ' + protocol.version;
+        byId('totalTokens').textContent = formatInteger(budget.total_tokens);
+        byId('totalCost').textContent = formatCost(budget.total_cost);
+        byId('totalSeconds').textContent = formatSeconds(protocol.seconds);
+
+        renderSpeeches(protocol.speeches || []);
+        renderRulings(protocol.rulings || []);
+
+        var results = byId('results');
+        results.hidden = false;
+        scrollToNode(results, 'start');
+      }
+
+      function runTribunal() {
+        if (state.running || !state.config) {
+          return;
+        }
+        clearError();
+        setRunning(true);
+
+        fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ version: versionNumber() })
+        })
+          .then(function (response) {
+            return response
+              .json()
+              .catch(function () {
+                return null;
+              })
+              .then(function (data) {
+                if (!response.ok || !data) {
+                  var message =
+                    data && data.error
+                      ? data.error
+                      : 'The hearing could not be completed (HTTP ' + response.status + ').';
+                  throw new Error(message);
+                }
+                renderResults(data);
+              });
+          })
+          .catch(function (error) {
+            showError(error && error.message ? error.message : 'The hearing could not be completed.');
+          })
+          .then(function () {
+            setRunning(false);
+          });
+      }
+
+      function loadConfig() {
+        fetch('/api/config', { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+          .then(function (response) {
+            return response
+              .json()
+              .catch(function () {
+                return null;
+              })
+              .then(function (data) {
+                if (!response.ok || !data || typeof data !== 'object') {
+                  throw new Error(
+                    data && data.error ? data.error : 'Could not load the case record.'
+                  );
+                }
+                state.config = data;
+                byId('caseText').textContent = data.case || '';
+                byId('mockBadge').hidden = !data.mock;
+
+                var checked = document.querySelector('input[name="version"]:checked');
+                state.version = checked && Number(checked.value) === 2 ? 2 : 1;
+                renderModelTable();
+                byId('runButton').disabled = false;
+              });
+          })
+          .catch(function (error) {
+            byId('caseText').textContent = 'The case record could not be loaded.';
+            showError(error && error.message ? error.message : 'Could not load the case record.');
+          });
+      }
+
+      function init() {
+        var radios = document.querySelectorAll('input[name="version"]');
+        Array.prototype.forEach.call(radios, function (radio) {
+          radio.addEventListener('change', function () {
+            if (!radio.checked || state.running) {
+              return;
+            }
+            state.version = Number(radio.value) === 2 ? 2 : 1;
+            renderModelTable();
+          });
+        });
+
+        byId('runButton').addEventListener('click', runTribunal);
+        loadConfig();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
