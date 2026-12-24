@@ -9,7 +9,8 @@ Scope: where a model is called, where the OpenRouter key could reach a log, file
 - Model ids live only in `tribunal/config.py` (tests reference config values).
 
 ## Key handling
-- `OPENROUTER_API_KEY` is read from the process environment only: in `tribunal/llm.py` to authorize a call, and in `app.py` `_safe_error` only to redact it from error text. The key is not read from a file and there is no `.env` loader.
+- `OPENROUTER_API_KEY` is read from the process environment only: in `tribunal/llm.py` to authorize a call, and in `app.py` `_safe_error` and `tribunal/cli.py` `_safe_error` only to redact it from error text. The key is not read from a file and there is no `.env` loader.
+- `compare.py` reads only saved `protocol.json` and `budget.json` files; it never calls a model.
 - The key is never written to the call log, `protocol.json`, `budget.json`, request bodies, page config, responses, or console output. Call-log records hold only role, model, token counts, cost, latency and outcome (the exception class name for failures).
 - Errors are redacted twice before leaving the server: `tribunal/llm.py` `_redact` on upstream error detail, and `app.py` `_safe_error` before any error is returned as JSON.
 - `.env.example` holds an empty key placeholder and `MAX_RUNS_PER_DAY=20`; `.env` is ignored by git.
@@ -21,7 +22,7 @@ Scope: where a model is called, where the OpenRouter key could reach a log, file
 - `web/index.html` renders each ruling in its own panel; no verdict totals, majority or combined answer appear on the page or in `/api/config`.
 - `MockClient` alternates mock verdict strings only to generate sample model replies; it is not application logic and no tally of them is computed.
 - Tests assert that protocol/budget JSON and the page contain none of the prohibited combining terms. `tribunal/` itself has no such terms.
-- `compare.py` (Turn 6) lists runs and shows each judge's verdict per run; it computes only per-version run counts and averages of tokens, cost and seconds, never a combined verdict.
+- `compare.py` lists runs and shows each judge's verdict per run; it computes only per-version run count and averages of total tokens, cost and seconds, never a combined verdict. A ruling marked unreadable is shown as unreadable.
 
 ## Other request-surface checks
 - `POST /api/run` accepts only a JSON object with an integer `version` of 1 or 2 (booleans, strings and other values get HTTP 400); malformed/oversized bodies are rejected (400/413); unknown paths get 404.
