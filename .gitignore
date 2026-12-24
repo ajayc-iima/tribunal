@@ -1,4 +1,9 @@
-.env
+# .env
 __pycache__/
+*.pyc
 .venv/
+.pytest_cache/
 runs/
+Tribunal walkthrough for Windows and VS Code.pdf
+Tribunal walkthrough for Windows and VS Code.md
+The Tribunal_ the Jon Snow case asset pack.docx
