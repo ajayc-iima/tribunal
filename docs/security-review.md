@@ -4,6 +4,7 @@ Scope: where a model is called, where the OpenRouter key could reach a log, file
 
 ## Model calls
 - The only model HTTP call in the project is `OpenRouterClient.chat` in `tribunal/llm.py` (`urllib.request.urlopen` to `https://openrouter.ai/api/v1/chat/completions`).
+- That single call adds reasoning controls so the 400-token reply cap leaves room for visible JSON: `openai/gpt-5*` uses minimal reasoning, and `deepseek/*` / `qwen/*` disable reasoning. No model is called anywhere else.
 - `app.py` chooses a client through the factory (`MockClient` when `TRIBUNAL_MOCK=1`, otherwise `OpenRouterClient`) and passes it to `tribunal.engine.run_session`; it never calls a model itself.
 - `tests/` only calls the local test server through `urllib` and uses `MockClient`; no test calls a model.
 - Model ids live only in `tribunal/config.py` (tests reference config values).
@@ -15,6 +16,7 @@ Scope: where a model is called, where the OpenRouter key could reach a log, file
 - Errors are redacted twice before leaving the server: `tribunal/llm.py` `_redact` on upstream error detail, and `app.py` `_safe_error` before any error is returned as JSON.
 - `.env.example` holds an empty key placeholder and `MAX_RUNS_PER_DAY=20`; `.env` is ignored by git.
 - **Finding during this review:** a live-looking key value was present in the working-tree copy of the tracked `.env.example` file during Turn 5. It was not in any commit (`HEAD` and `origin/main` both had an empty placeholder). The file was restored to the empty placeholder, a scan of all tracked and untracked non-ignored files found no key-prefix occurrence, and `tests/test_security.py` now fails if `.env.example` has a value or any repo file contains the OpenRouter key prefix. If that value was a real key, it should be rotated or revoked.
+- **Live-testing follow-up (2026-12-24):** the key was again pasted into the working-tree `.env.example` for the live test. It was loaded into process memory to run four live sessions, never written to the call log, protocol/budget files, `examples/`, or console output, and `.env.example` was restored to the empty placeholder before committing. The repo key-prefix scan is clean and the key never entered git history. If the key is considered exposed, rotate or revoke it.
 - Deployment config (Turn 7) keeps the key out of the repo: `render.yaml` uses `sync: false` for `OPENROUTER_API_KEY`; the key is set only in the Render dashboard.
 
 ## Verdict handling

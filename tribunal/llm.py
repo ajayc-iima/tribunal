@@ -66,12 +66,20 @@ class OpenRouterClient:
             if not isinstance(model, str) or not model.strip():
                 raise LLMError("A model id is required.")
 
-            payload = {
+            payload: dict[str, Any] = {
                 "model": model,
                 "messages": list(messages),
                 "max_tokens": self.MAX_TOKENS,
                 "usage": {"include": True},
             }
+            if model.startswith("openai/gpt-5"):
+                # GPT-5 models spend hidden reasoning tokens out of max_tokens;
+                # minimal effort leaves the 400-token cap for the visible reply.
+                payload["reasoning"] = {"effort": "minimal"}
+            elif model.startswith(("deepseek/", "qwen/")):
+                # These reasoning models otherwise spend the whole 400-token
+                # cap on hidden reasoning and return no visible reply.
+                payload["reasoning"] = {"enabled": False}
             request = urllib.request.Request(
                 self.api_url,
                 data=json.dumps(payload).encode("utf-8"),
@@ -105,8 +113,10 @@ class OpenRouterClient:
             first = choices[0] if isinstance(choices[0], dict) else {}
             message = first.get("message") if isinstance(first, dict) else None
             content = message.get("content") if isinstance(message, dict) else None
-            if not isinstance(content, str):
-                raise LLMError("OpenRouter response contained no text content.")
+            if not isinstance(content, str) or not content.strip():
+                finish_reason = first.get("finish_reason") if isinstance(first, dict) else None
+                suffix = f" (finish_reason={finish_reason!r})." if finish_reason else "."
+                raise LLMError("OpenRouter response contained no text content" + suffix)
 
             reply = content
         except Exception as exc:

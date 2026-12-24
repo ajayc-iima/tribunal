@@ -342,6 +342,27 @@ def test_parse_advocate_rejects_missing_or_extra_fields():
     assert engine.parse_advocate(json.dumps(blank)) is None
 
 
+def test_parse_advocate_accepts_argument_as_list_of_points():
+    reply = json.dumps(
+        {
+            "position": "p",
+            "argument": ["first point", "second point", "third point"],
+            "strongest_point_against": "s",
+            "doubt": "d",
+            "closing": "c",
+        }
+    )
+    parsed = engine.parse_advocate(reply)
+    assert parsed is not None
+    assert parsed["argument"] == "1. first point\n2. second point\n3. third point"
+    empty = json.loads(reply)
+    empty["argument"] = []
+    assert engine.parse_advocate(json.dumps(empty)) is None
+    bad = json.loads(reply)
+    bad["argument"] = ["first", " "]
+    assert engine.parse_advocate(json.dumps(bad)) is None
+
+
 def test_failed_call_is_logged_and_stops_run_without_files(tmp_path):
     client = MockClient(fail_roles={"daenerys-targaryen"})
     with pytest.raises(engine.SessionError, match="daenerys-targaryen"):

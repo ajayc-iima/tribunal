@@ -67,6 +67,13 @@ def parse_advocate(raw: str) -> dict[str, str] | None:
     parsed: dict[str, str] = {}
     for field in ADVOCATE_FIELDS:
         value = data[field]
+        if field == "argument" and isinstance(value, list):
+            if not value or not all(isinstance(point, str) and point.strip() for point in value):
+                return None
+            parsed[field] = "\n".join(
+                f"{index}. {point.strip()}" for index, point in enumerate(value, start=1)
+            )
+            continue
         if not isinstance(value, str) or not value.strip():
             return None
         parsed[field] = value.strip()
@@ -148,17 +155,17 @@ Use only the agreed facts in the charge sheet and what happens in the HBO TV ser
 
 Return only one JSON object with exactly these keys and no extra text:
 {{
-  "position": "one sentence stating whether the killing was justified and why",
-  "argument": "three points, each backed by facts from the charge sheet, numbered 1., 2., 3.",
-  "strongest_point_against": "state the strongest point against your side fairly, then answer it",
-  "doubt": "one unclear fact, or one what-if, that could change the outcome",
-  "closing": "120 words or fewer; argue your side and leave the verdict to the judges"
+  "position": "one short sentence (max 20 words) stating whether the killing was justified and why",
+  "argument": "one string with exactly three numbered points (1., 2., 3.), max 55 words total, each backed by facts from the charge sheet",
+  "strongest_point_against": "max 25 words: state the strongest point against your side fairly, then answer it",
+  "doubt": "max 20 words: one unclear fact, or one what-if, that could change the outcome",
+  "closing": "max 40 words: argue your side and leave the verdict to the judges"
 }}
-The closing must be 120 words or fewer. Return valid JSON only."""
+All five values must be strings. The whole reply must be complete valid JSON and fit well under 400 tokens: keep it near 180 words. The closing must be 120 words or fewer. Return valid JSON only with no markdown fences."""
     user = f"""CASE MATERIAL (charge sheet):
 {case_text}
 
-Give your full structured argument now as the JSON object described. Your side is "{side_label}"."""
+Give your structured argument now as the JSON object described, following the word limits so the whole JSON fits well under 400 tokens. Your side is "{side_label}"."""
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": user},
@@ -190,19 +197,19 @@ Use only the agreed facts in the charge sheet and what happens in the HBO TV ser
 Return only one JSON object with exactly these keys and no extra text:
 {{
   "verdict": "justified or not_justified",
-  "main_principle": "the principle from your profile that matters most to your decision",
-  "reasons": "at least two numbered reasons, each based on facts",
-  "strongest_objection": "state the strongest objection to your ruling, then answer it",
-  "doubt": "the assumption that would most likely flip your verdict if it were wrong"
+  "main_principle": "max 20 words: one short sentence naming the principle from your profile that matters most to your decision",
+  "reasons": "one string with at least two numbered reasons (1., 2.), max 50 words total, one short sentence each, each based on facts",
+  "strongest_objection": "max 25 words: state the strongest objection to your ruling, then answer it",
+  "doubt": "max 20 words: one short sentence naming the assumption that would most likely flip your verdict if it were wrong"
 }}
-"verdict" must be exactly "justified" or "not_justified". Return valid JSON only."""
+All five values must be strings. The whole reply must be complete valid JSON and fit well under 400 tokens: keep it near 140 words. "verdict" must be exactly "justified" or "not_justified". Return valid JSON only with no markdown fences."""
     user = f"""CASE MATERIAL (charge sheet):
 {case_text}
 
 ADVOCATE ARGUMENTS:
 {_format_arguments(speeches)}
 
-Rule now as the JSON object described. Give your own verdict and reasons."""
+Rule now as the JSON object described, following the word limits so the whole JSON fits well under 400 tokens. Give your own verdict and reasons."""
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": user},

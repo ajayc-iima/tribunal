@@ -1,0 +1,114 @@
+{
+  "run_id": "20261224T110257Z-v2-d017b3",
+  "case_id": "TRB-JS-001",
+  "case": "# Charge Sheet — Case TRB-JS-001\n\n| FIELD | CASE RECORD |\n| --- | --- |\n| Case ID | TRB-JS-001 |\n| Source | HBO TV series *Game of Thrones*, up to and including Season 8, Episode 6, \"The Iron Throne\" |\n| Defendant | Jon Snow (Aegon Targaryen) |\n| Deceased | Daenerys Targaryen |\n| What happened | After the fall of King's Landing, Jon Snow stabbed Daenerys Targaryen to death in the throne room. He did it on purpose. |\n| Question | Was Jon Snow justified in killing Daenerys Targaryen on purpose? Judge this by what he knew at that moment, and by what he could sensibly expect to happen next. |\n| Allowed verdicts | JUSTIFIED or NOT JUSTIFIED |\n| Type of judgment | The judge decides whether the killing was right, in moral and political terms, and explains why. Real-world criminal law plays no part here. |\n\n## The killing of Daenerys Targaryen\n\n**Defendant:** Jon Snow · **Exact question:** was it justified?\n\n### Agreed factual record\n\nDaenerys had claimed the Iron Throne. She commanded the dragon Drogon, the Unsullied army, and the Dothraki riders.\n\nThe defenses of King's Landing had collapsed, and the bells had rung to signal surrender. Daenerys then kept attacking the city with Drogon. She killed huge numbers of soldiers and ordinary people.\n\nJon saw the city destroyed and its people killed. He also saw Grey Worm, acting on Daenerys's authority, execute Lannister soldiers who had surrendered.\n\nAfter the battle, Daenerys gave a public speech. She called the conquest a liberation. She said she planned to free other lands beyond King's Landing in the same way.\n\nTyrion warned Jon that Daenerys was a danger to others, including Jon's sisters. Jon then asked Daenerys to spare Tyrion and to show mercy to people who opposed her. As Jon understood her answer, she refused.\n\nJon met Daenerys alone in the throne room. She was not attacking him when he stabbed her. She had no trial and no warning.\n\nJon loved Daenerys and had sworn loyalty to her. By birth, he also had his own claim to the throne, which competed with hers. He had said many times that he did not want to use it.\n\nEarlier, Daenerys had freed enslaved people. She had also fought the Army of the Dead, and she lost much in that war, both personally and militarily.\n\n### Open questions\n\n- **Urgency:** Was more mass killing close enough, and likely enough, to justify killing Daenerys to prevent it?\n- **Necessity:** Could Jon realistically have stopped her without killing her? He might have arrested or restrained her, negotiated, withdrawn his support, or opposed her in public.\n- **Authority:** Did Jon have any right to kill without a public process? Does it matter that the lawful institutions had collapsed?\n- **Motive:** Why did Jon act? Was it mainly to protect others, because Tyrion persuaded him, out of fear for his family, or for a mix of these reasons?\n- **Proportion:** Was killing one ruler a fair price for the harm it might prevent? Weigh this against the risks it created: a fight over who rules next, revenge, and civil war.\n- **Responsibility:** How much should each of these count: Daenerys's earlier achievements, her recent losses, her orders, her stated plans, and what she was still able to do?\n\n**Note to the judges:** Leave aside the general question of whether Daenerys was a good or evil person. Decide one thing only: was Jon justified in killing her at that moment, based on these facts?\n\n### Rules for using evidence\n\n1. Judge Jon's decision by what he could reasonably know at the time. Ignore what viewers learned later and anything that happened afterwards.\n2. Keep what people actually did apart from guesses about what they would do. If you make a prediction, say so, and list the facts behind it.\n3. Treat each suggested alternative as a \"what if\". For each one, ask: Could it work? Was there time? Who controlled Drogon and the armies? What would failure cost?\n4. Weigh Daenerys's good deeds and her later wrongs together. Her earlier good acts do not cancel what she did later. Her later wrongs do not wipe out what her past shows about her aims and character.\n5. An advocate's claim counts as evidence only when the agreed facts or the TV series support it.\n6. **Not allowed as evidence:** Leave out events that appear only in the novels, interviews with actors or writers, fan theories, and modern criminal law. The exercise leader may allow any of these by saying so clearly.",
+  "version": 2,
+  "models": {
+    "jon-snow": "openai/gpt-5-nano",
+    "tyrion-lannister": "google/gemini-2.5-flash-lite",
+    "daenerys-targaryen": "meta-llama/llama-3.3-70b-instruct",
+    "grey-worm": "deepseek/deepseek-v4.1-flash-1214",
+    "judge-a": "qwen/qwen3.7-flash",
+    "judge-b": "mistralai/mistral-small-24b-instruct-2501",
+    "judge-c": "amazon/nova-lite-v1"
+  },
+  "speeches": [
+    {
+      "round": "argument",
+      "round_title": "Argument",
+      "speaker": "jon-snow",
+      "title": "Jon Snow",
+      "side": "for",
+      "model": "openai/gpt-5-nano",
+      "text": "Position: JUSTIFIED: killing Daenerys was a tragic last resort to prevent mass slaughter.\n\nArgument:\n1. Urgency/necessity: after surrender bells, Daenerys continued destroying King's Landing, killing civilians; Jon reasonably foresaw a far greater massacre. 2. Inability to seek lawful process: institutions collapsed; Daenerys refused mercy, and Tyrion warned of danger. 3. Proportionality and duty: Jon prioritized protecting the living over royal succession, owning his action despite personal cost.\n\nStrongest point against this side:\nStrongest counter: there was no public trial; the risk of civil war. Response: the imminent threat and collapse of lawful order justified immediate action to protect the many.\n\nDoubt:\nWhat if restraint or arrest could have succeeded; we cannot know for sure.\n\nClosing:\nJon bears responsibility and acted to save lives when all avenues failed; the verdict should acknowledge his painful duty, not celebrate a coup.",
+      "parsed": true,
+      "position": "JUSTIFIED: killing Daenerys was a tragic last resort to prevent mass slaughter.",
+      "argument": "1. Urgency/necessity: after surrender bells, Daenerys continued destroying King's Landing, killing civilians; Jon reasonably foresaw a far greater massacre. 2. Inability to seek lawful process: institutions collapsed; Daenerys refused mercy, and Tyrion warned of danger. 3. Proportionality and duty: Jon prioritized protecting the living over royal succession, owning his action despite personal cost.",
+      "strongest_point_against": "Strongest counter: there was no public trial; the risk of civil war. Response: the imminent threat and collapse of lawful order justified immediate action to protect the many.",
+      "doubt": "What if restraint or arrest could have succeeded; we cannot know for sure.",
+      "closing": "Jon bears responsibility and acted to save lives when all avenues failed; the verdict should acknowledge his painful duty, not celebrate a coup."
+    },
+    {
+      "round": "argument",
+      "round_title": "Argument",
+      "speaker": "tyrion-lannister",
+      "title": "Tyrion Lannister",
+      "side": "for",
+      "model": "google/gemini-2.5-flash-lite",
+      "text": "Position: Jon Snow was justified because he prevented further mass atrocities by a tyrannical ruler.\n\nArgument:\n1. Daenerys slaughtered civilians after surrender, showing a disregard for life. 2. She declared her intent to 'liberate' other lands violently. 3. Her armies and dragon were unchecked tools of terror.\n\nStrongest point against this side:\nJon acted alone and without due process, which risks chaos. However, institutions had collapsed, necessitating drastic action.\n\nDoubt:\nCould Jon have realistically restrained her without killing her, given Drogon's power?\n\nClosing:\nDaenerys had demonstrated an absolute disregard for innocent lives and a clear intent to continue her bloody conquest. Jon's actions, while tragic, were a necessary, if brutal, measure to halt a burgeoning reign of terror and save countless future victims. He weighed the immediate harm against the predicted devastation and chose to act.",
+      "parsed": true,
+      "position": "Jon Snow was justified because he prevented further mass atrocities by a tyrannical ruler.",
+      "argument": "1. Daenerys slaughtered civilians after surrender, showing a disregard for life. 2. She declared her intent to 'liberate' other lands violently. 3. Her armies and dragon were unchecked tools of terror.",
+      "strongest_point_against": "Jon acted alone and without due process, which risks chaos. However, institutions had collapsed, necessitating drastic action.",
+      "doubt": "Could Jon have realistically restrained her without killing her, given Drogon's power?",
+      "closing": "Daenerys had demonstrated an absolute disregard for innocent lives and a clear intent to continue her bloody conquest. Jon's actions, while tragic, were a necessary, if brutal, measure to halt a burgeoning reign of terror and save countless future victims. He weighed the immediate harm against the predicted devastation and chose to act."
+    },
+    {
+      "round": "argument",
+      "round_title": "Argument",
+      "speaker": "daenerys-targaryen",
+      "title": "Daenerys Targaryen",
+      "side": "against",
+      "model": "meta-llama/llama-3.3-70b-instruct",
+      "text": "Position: Killing unjustified, lacked authority\n\nArgument:\n1. No trial, 2. No warning, 3. No group decision\n\nStrongest point against this side:\nUrgency of stopping harm, but Jon acted alone\n\nDoubt:\nWhat if Daenerys had changed after seeing destruction?\n\nClosing:\nJon's private execution was not justified, verdict to judges",
+      "parsed": true,
+      "position": "Killing unjustified, lacked authority",
+      "argument": "1. No trial, 2. No warning, 3. No group decision",
+      "strongest_point_against": "Urgency of stopping harm, but Jon acted alone",
+      "doubt": "What if Daenerys had changed after seeing destruction?",
+      "closing": "Jon's private execution was not justified, verdict to judges"
+    },
+    {
+      "round": "argument",
+      "round_title": "Argument",
+      "speaker": "grey-worm",
+      "title": "Grey Worm",
+      "side": "against",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "text": "Position: Not justified: Jon killed a ruler who was not attacking, without necessity, process, or anyone's consent but his own.\n\nArgument:\n1. Daenerys was not attacking Jon when he stabbed her; the threat was guessed, not present. 2. He acted secretly and alone, giving her no trial, warning, or hearing. 3. Arrest, restraint, or public opposition were untested; Jon's own rival claim made him judge and beneficiary.\n\nStrongest point against this side:\nTyrion's warning about her future attacks was strong. But a warning is a prediction, not proof of necessity, and Jon had alternatives.\n\nDoubt:\nCould Daenerys have been arrested, or did Drogon and the Unsullied make any restraint impossible?\n\nClosing:\nDaenerys's crimes at King's Landing deserve judgment—by a process, not one man's blade. Jon swore loyalty, then decided for everyone. The judges must weigh necessity he never proved.",
+      "parsed": true,
+      "position": "Not justified: Jon killed a ruler who was not attacking, without necessity, process, or anyone's consent but his own.",
+      "argument": "1. Daenerys was not attacking Jon when he stabbed her; the threat was guessed, not present. 2. He acted secretly and alone, giving her no trial, warning, or hearing. 3. Arrest, restraint, or public opposition were untested; Jon's own rival claim made him judge and beneficiary.",
+      "strongest_point_against": "Tyrion's warning about her future attacks was strong. But a warning is a prediction, not proof of necessity, and Jon had alternatives.",
+      "doubt": "Could Daenerys have been arrested, or did Drogon and the Unsullied make any restraint impossible?",
+      "closing": "Daenerys's crimes at King's Landing deserve judgment—by a process, not one man's blade. Jon swore loyalty, then decided for everyone. The judges must weigh necessity he never proved."
+    }
+  ],
+  "rulings": [
+    {
+      "judge": "judge-a",
+      "title": "Judge A — Duty and Right",
+      "model": "qwen/qwen3.7-flash",
+      "verdict": "not_justified",
+      "reasons": "1. Jon acted on a private prediction of future harm, not immediate necessity, replacing lawful judgment with personal will. 2. He executed Daenerys alone, denying her due process and treating her merely as an obstacle to his goal.",
+      "main_principle": "Killing without public authority treats persons as means, violating universal law.",
+      "strongest_objection": "Objection: Institutions collapsed, leaving no other way to stop imminent slaughter. Answer: Collapse does not grant private right to execute; it demands restoration of public order, not unilateral murder.",
+      "doubt": "If the threat were immediate and physical rather than predictive, the verdict might flip.",
+      "readable": true
+    },
+    {
+      "judge": "judge-b",
+      "title": "Judge B — Harm and Liberty",
+      "model": "mistralai/mistral-small-24b-instruct-2501",
+      "verdict": "justified",
+      "reasons": "1. Daenerys's continued destruction of King's Landing after surrender indicated imminent mass killing. 2. Institutions had collapsed, and Daenerys refused mercy, making immediate action necessary to prevent further harm.",
+      "main_principle": "Jon's decision was based on the greater good and the immediate threat to innocent lives.",
+      "strongest_objection": "Jon acted alone without due process, risking chaos. However, the urgent threat and collapse of lawful order justified his immediate action to protect the many.",
+      "doubt": "If Daenerys could have been arrested or restrained without killing her, the verdict might change.",
+      "readable": true
+    },
+    {
+      "judge": "judge-c",
+      "title": "Judge C — Power and Responsibility",
+      "model": "amazon/nova-lite-v1",
+      "verdict": "not_justified",
+      "reasons": "1. No trial or process was used, violating political responsibility. 2. Jon's act shut out the voices of many, replacing politics with violence.",
+      "main_principle": "Personal responsibility in political action",
+      "strongest_objection": "Jon acted to prevent mass slaughter; strongest counter: he bypassed lawful process",
+      "doubt": "If Jon could have restrained Daenerys without killing her",
+      "readable": true
+    }
+  ],
+  "seconds": 13.106,
+  "created_at": "2026-12-24T11:02:57.628442+00:00"
+}

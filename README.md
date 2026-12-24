@@ -39,6 +39,7 @@ Rules enforced by the code:
 - Verdicts are never counted, merged, or turned into a single answer. Rulings are stored and displayed one by one.
 - If a judge's reply cannot be read as valid JSON containing a valid verdict and non-empty reasons, the raw reply is kept and the ruling is marked `readable: false` with its verdict and other parsed fields left `null`. A verdict is never guessed.
 - Every model call goes through the single OpenRouter client in `tribunal/llm.py`, which records role, model, prompt tokens, completion tokens, cost, latency in seconds and outcome (`ok` or the failure type) in a call log. Costs are derived only from that call log.
+- The client caps `max_tokens` at 400. Because some models otherwise spend that cap on hidden reasoning and return no visible text, `openai/gpt-5*` calls request minimal reasoning and `deepseek/*` / `qwen/*` calls disable reasoning. Prompts set short word limits, and an advocate `argument` may be returned as a JSON string or a list of points (joined as a numbered string).
 - A failed model call is logged, the run stops visibly, and no completed run files are written.
 - The OpenRouter key is read only from `OPENROUTER_API_KEY` in the environment. It is never written to a file, log, page, response or commit.
 
@@ -79,7 +80,7 @@ export OPENROUTER_API_KEY="your-key-here"
 python app.py
 ```
 
-Open <http://localhost:8000>. A live run makes seven model calls and can take a minute or two. `.env.example` shows the variable names with an empty key placeholder; the app does not automatically load `.env` files.
+Open <http://localhost:8000>. A live run makes seven model calls and can take a minute or two. `.env.example` shows the variable names with an empty key placeholder; the app does not automatically load `.env` files. The live runs made on 2026-12-24 took about 14–16 seconds each and are saved in `examples/`; see [COMPARISON.md](COMPARISON.md) for the figures.
 
 ### Environment variables
 
@@ -119,11 +120,11 @@ The suite is offline and uses only `MockClient` and local test servers; it never
 python -m pytest -q
 ```
 
-Current status: **105 passed**. The tests cover configuration and the model maps, the single client and call log, the engine's workflow for both versions, unreadable judge replies, the HTTP API and page checks, the daily cap, CLI, `compare.py`, the Render config, and security regressions (`tests/test_security.py`).
+Current status: **108 passed**. The tests cover configuration and the model maps, the single client, call log and reasoning controls, the engine's workflow for both versions, unreadable judge replies and list-form arguments, the HTTP API and page checks, the daily cap, CLI, `compare.py`, the Render config, and security regressions (`tests/test_security.py`).
 
 Before every push, check that the OpenRouter key prefix appears nowhere in the repo (the check should print nothing). `tests/test_security.py` also scans tracked and untracked non-ignored files for the prefix and verifies that `.env.example` keeps an empty key placeholder.
 
-> **Key hygiene note:** during the Turn 5 security review, a key value was found in the working-tree copy of `.env.example` and was removed before it was ever committed. If that was a real key, rotate or revoke it with OpenRouter and keep the new key only in your terminal environment or the Render dashboard. Details are in [docs/security-review.md](docs/security-review.md).
+> **Key hygiene note:** a key value was pasted into the working-tree copy of `.env.example` during the Turn 5 security review and again during live testing on 2026-12-24. Both times it was removed and the file restored to the empty placeholder before any commit; it never entered git history, the call log, saved runs, or the page. If that value was a real key or is considered exposed, rotate or revoke it with OpenRouter and keep the new key only in your terminal environment or the Render dashboard. Details are in [docs/security-review.md](docs/security-review.md).
 
 ## Saved files
 
@@ -143,6 +144,8 @@ Each completed run creates `runs/<run_id>/` (ignored by git):
 - `roles`: one entry per role, each with `model`, `prompt_tokens`, `completion_tokens`, `total_tokens` and `cost` — derived only from the call log
 - `total_tokens` and `total_cost` for the run
 - `records`: the call-log entries from this run (`role`, `model`, `prompt_tokens`, `completion_tokens`, `cost`, `latency_seconds`, `outcome`)
+
+Four real runs are committed under `examples/`; see [examples/README.md](examples/README.md) for the run ids.
 
 ## Web routes
 
@@ -172,18 +175,17 @@ Steps for the account holder:
 
 ## What is complete and what is pending
 
-Complete and verified offline:
+Complete and verified:
 
 - All application code, both versions, the offline mock client, the web page, the CLI and `compare.py`
-- 105 offline tests passing (`python -m pytest -q`)
+- 108 offline tests passing (`python -m pytest -q`)
+- Four live runs made on 2026-12-24 with a real OpenRouter key (two per version), all speeches parsed and all rulings readable; their `protocol.json` and `budget.json` files are committed under `examples/`
+- [COMPARISON.md](COMPARISON.md) written from the real `python compare.py` figures for those runs
 - Render configuration and test coverage for it
 - This README, `AGENTS.md`, `SPEC.md`, `docs/security-review.md` and `docs/turn-log.md`
 
-Still pending user action (because no paid calls were made in this build and no Render account was used):
+Still pending user action (no Render account was used for this build):
 
-- Live runs with a real `OPENROUTER_API_KEY` (see **Run locally → Live mode**)
-- Copying real runs into `examples/` (currently only `examples/README.md` explains how)
-- Filling in [COMPARISON.md](COMPARISON.md) with real figures from `python compare.py`
 - Deploying on Render and recording the live URL above
 - Reviewing and personalizing [docs/turn-log.md](docs/turn-log.md)
 
@@ -191,8 +193,9 @@ The build commits are pushed to `origin/main`.
 
 ## More documents
 
-- [COMPARISON.md](COMPARISON.md) — Version 1 vs Version 2 comparison scaffold; fill from live `python compare.py` output
-- [docs/turn-log.md](docs/turn-log.md) — turn-by-turn build log (draft written from the session; personalize before submitting)
-- [docs/security-review.md](docs/security-review.md) — Turn 5 review of model calls, key handling and verdict handling
+- [COMPARISON.md](COMPARISON.md) — Version 1 vs Version 2 figures and separate rulings from the live runs
+- [examples/README.md](examples/README.md) — index of the four saved live runs
+- [docs/turn-log.md](docs/turn-log.md) — turn-by-turn build log including the live verification follow-up (personalize before submitting)
+- [docs/security-review.md](docs/security-review.md) — Turn 5 review of model calls, key handling and verdict handling, updated for the CLI and live testing
 - [SPEC.md](SPEC.md) — full specification of participants, workflow, outputs and rules
 - [AGENTS.md](AGENTS.md) — context file and decisions log for future coding sessions
